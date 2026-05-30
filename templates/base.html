@@ -1,10 +1,10 @@
 {% load static %}
 {% now "Y" as now %}
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="{{ site_language }}">
 <head>
     <meta charset="UTF-8">
-    <title>{% block title %}Зоомагазин Лапка{% endblock %}</title>
+    <title>{% block title %}{{ t.site_title }}{% endblock %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     {% block extra_head %}{% endblock %}
@@ -14,27 +14,42 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{% static 'shop/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'shop/css/style.css' %}?v=3">
 </head>
 <body>
 
 <!-- Навигация -->
-<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+<nav class="navbar navbar-expand-lg site-navbar">
     <div class="container">
-        <a class="navbar-brand" href="{% url 'shop:product_list' %}"></a>
+        <a class="navbar-brand brand-mark" href="{% url 'shop:product_list' %}">
+            <span class="brand-icon">🐾</span>
+            <span>
+                <span class="brand-title">{{ t.brand_name }}</span>
+                <span class="brand-subtitle">{{ t.brand_subtitle }}</span>
+            </span>
+        </a>
+        <form action="{% url 'set_language' %}" method="post" class="language-switcher">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% for code, label in site_languages.items %}
+                <button type="submit" name="language" value="{{ code }}" class="{% if site_language == code %}active{% endif %}" aria-label="{{ t.language }} {{ label }}">
+                    {{ label }}
+                </button>
+            {% endfor %}
+        </form>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarNav">
+                data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Відкрити меню">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link" href="{% url 'shop:product_list' %}">Товари</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'cart:cart_detail' %}">Кошик</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'order:order_list' %}">Замовлення</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'shop:product_list' %}">{{ t.nav_products }}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'cart:cart_detail' %}">{{ t.nav_cart }}</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'order:order_list' %}">{{ t.nav_orders }}</a></li>
                 {% if request.user.is_authenticated %}
-                    <li class="nav-item"><a class="nav-link" href="{% url 'account:logout' %}">Вийти</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'account:logout' %}">{{ t.nav_logout }}</a></li>
                 {% else %}
-                    <li class="nav-item"><a class="nav-link" href="{% url 'account:login' %}">Увійти</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'account:login' %}">{{ t.nav_login }}</a></li>
                 {% endif %}
             </ul>
         </div>
@@ -42,40 +57,78 @@
 </nav>
 
 <!-- БАННЕР -->
-<section class="custom-banner d-flex align-items-center justify-content-between px-4 mb-4">
-    <!-- Логотип слева -->
-    <div class="banner-logo me-3">
-        <img src="{% static 'shop/images/logo.png' %}" alt="Лапка" class="img-fluid" style="max-height: 80px;">
-    </div>
+<section class="custom-banner mb-4">
+    <div class="container banner-inner">
+        <div class="banner-logo">
+            <img src="{% static 'shop/images/logo.png' %}" alt="Лапка" class="img-fluid">
+        </div>
 
-    <!-- Текст по центру -->
-    <div class="text-center flex-grow-1 banner-text text-white">
-        <h1 class="fw-bold mb-2">Зоомагазин «ЛАПКА»</h1>
-        <p class="lead mb-0">Все для щастя вашого улюбленця 🐶🐱</p>
-    </div>
+        <div class="banner-text">
+            <span class="banner-kicker">{{ t.hero_kicker }}</span>
+            <h1>{{ t.brand_name }}</h1>
+            <p>{{ t.hero_text }}</p>
+        </div>
 
-    <!-- Пустой блок справа — для выравнивания -->
-    <div class="banner-spacer" style="width: 100px;"></div>
+        <div class="banner-badges" aria-label="Категорії магазину">
+            <span>{{ t.badge_food }}</span>
+            <span>{{ t.badge_toys }}</span>
+            <span>{{ t.badge_care }}</span>
+        </div>
+    </div>
 </section>
 
 <!-- Контент -->
 <div class="container mt-4">
     {% block content %}{% endblock %}
 </div>
-<footer class="site-footer mt-5 py-4 bg-light border-top">
-    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center">
-        <div class="mb-3 mb-md-0 text-center text-md-start">
-            <strong>Зоомагазин «ЛАПКА»</strong><br>
-            Все для щастя вашого улюбленця 🐶🐱
+<footer class="site-footer mt-5">
+    <div class="container footer-main">
+        <div class="footer-brand">
+            <a class="footer-logo" href="{% url 'shop:product_list' %}">
+                <span class="footer-logo-icon">🐾</span>
+                <span>
+                    <span class="footer-logo-title">{{ t.brand_name }}</span>
+                    <span class="footer-logo-subtitle">{{ t.footer_subtitle }}</span>
+                </span>
+            </a>
+            <p>{{ t.footer_text }}</p>
+            <div class="footer-tags">
+                <span>{{ t.footer_quality }}</span>
+                <span>{{ t.footer_fast }}</span>
+                <span>{{ t.footer_love }}</span>
+            </div>
         </div>
-        <ul class="list-unstyled d-flex gap-3 mb-0">
-            <li><a href="{% url 'shop:product_list' %}" class="text-decoration-none text-dark">Товари</a></li>
-            <li><a href="{% url 'blog:post_list' %}" class="text-decoration-none text-dark">Блог</a></li>
-            <li><a href="{% url 'order:order_list' %}" class="text-decoration-none text-dark">Замовлення</a></li>
-        </ul>
+
+        <div class="footer-column">
+            <h3>{{ t.footer_shop }}</h3>
+            <ul>
+                <li><a href="{% url 'shop:product_list' %}">{{ t.nav_products }}</a></li>
+                <li><a href="{% url 'cart:cart_detail' %}">{{ t.nav_cart }}</a></li>
+                <li><a href="{% url 'blog:post_list' %}">{{ t.blog }}</a></li>
+                <li><a href="{% url 'gallery:gallery' %}">{{ t.footer_gallery }}</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-column">
+            <h3>{{ t.footer_buyers }}</h3>
+            <ul>
+                <li><a href="{% url 'order:order_list' %}">{{ t.footer_my_orders }}</a></li>
+                <li><a href="{% url 'account:login' %}">{{ t.nav_login }}</a></li>
+                <li><a href="{% url 'account:register' %}">{{ t.footer_register }}</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-contact">
+            <h3>{{ t.footer_contacts }}</h3>
+            <p><strong>{{ t.footer_schedule }}:</strong> Пн-Сб 09:00-19:00</p>
+            <p><strong>{{ t.footer_phone }}:</strong> +380 00 000 00 00</p>
+            <p><strong>Email:</strong> lapka.shop@example.com</p>
+        </div>
     </div>
-    <div class="text-center mt-3 small text-muted">
-        &copy; {{ now.year }} Лапка. Усі права захищено.
+
+    <div class="container footer-bottom">
+        <span>&copy; {{ now.year }} {{ t.brand_name }}. {{ t.footer_rights }}</span>
+        <span>{{ t.hero_kicker }}</span>
     </div>
 </footer>
 

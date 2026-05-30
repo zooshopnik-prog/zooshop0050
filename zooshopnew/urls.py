@@ -21,6 +21,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('i18n/', include('django.conf.urls.i18n')),
     path('blog/', include('blog.urls', namespace='blog')),
     path('gallery/', include('gallery.urls', namespace='gallery')),
     path('account/', include('account.urls', namespace='account')),

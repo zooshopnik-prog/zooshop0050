@@ -5,6 +5,6 @@ app_name = 'account'
 
 urlpatterns = [
     path('register/', register, name='register'),
-    path('account/login/', user_login, name='login'),
+    path('login/', user_login, name='login'),
     path('logout/', user_logout, name='logout'),
 ]

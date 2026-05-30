@@ -1,19 +1,20 @@
 {% extends "base.html" %}
 {% load static %}
+{% load shop_i18n %}
 
 {% block title %}
-    {% if category %}{{ category.name }} — Товари{% elif search_query %}Пошук: {{ search_query }}{% else %}Товари — Зоомагазин{% endif %}
+    {% if category %}{{ category.name|catalog_name:site_language }} — {{ t.nav_products }}{% elif search_query %}{{ t.search_results }}: {{ search_query }}{% else %}{{ t.nav_products }} — {{ t.site_title }}{% endif %}
 {% endblock %}
 
 {% block content %}
 <div class="mb-4">
     <h2 class="mb-3">
         {% if category %}
-            Товари категорії: {{ category.name }}
+            {{ t.category_products }}: {{ category.name|catalog_name:site_language }}
         {% elif search_query %}
-            Результати пошуку: <em>"{{ search_query }}"</em>
+            {{ t.search_results }}: <em>"{{ search_query }}"</em>
         {% else %}
-            Усі товари
+            {{ t.all_products }}
         {% endif %}
     </h2>
 
@@ -21,11 +22,11 @@
     {% if categories %}
     <div class="category-buttons mb-4">
         <a href="{% url 'shop:product_list' %}" class="btn btn-outline-secondary me-2 {% if not category %}active{% endif %}">
-            Усі категорії
+            {{ t.all_categories }}
         </a>
         {% for cat in categories %}
         <a href="{{ cat.get_absolute_url }}" class="btn btn-outline-success me-2 {% if category and category.id == cat.id %}active{% endif %}">
-            {{ cat.name }}
+            {{ cat.name|catalog_name:site_language }}
         </a>
         {% endfor %}
     </div>
@@ -38,7 +39,7 @@
         {% if category or search_query %}
         <div class="text-end mb-3">
             <a href="{% url 'shop:product_list' %}?page=1" class="btn btn-outline-secondary btn-sm">
-                🧹 Очистити фільтр
+                🧹 {{ t.clear_filter }}
             </a>
         </div>
         {% endif %}
@@ -47,22 +48,24 @@
             {% for product in page_obj %}
             <div class="col">
                 <div class="card h-100 product-card shadow-sm">
-                    <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                    <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name|catalog_name:site_language }}">
                     <div class="card-body">
-                        <h5 class="card-title">{{ product.name }}</h5>
-                        <p class="card-text">{{ product.description|truncatewords:15 }}</p>
+                        <h5 class="card-title">{{ product.name|catalog_name:site_language }}</h5>
+                        {% if product.description and product.description != product.name %}
+                            <p class="card-text">{{ product.description|truncatewords:15 }}</p>
+                        {% endif %}
                     </div>
                     <div class="card-footer d-flex justify-content-between align-items-center">
                         <strong class="text-success">{{ product.price }} грн</strong>
                         <div class="d-flex gap-2">
-                            <a href="{% url 'shop:product_detail' product.id product.slug %}" class="btn btn-sm btn-outline-secondary">Детальніше</a>
-                            <a href="{% url 'cart:cart_add' product.id %}" class="btn btn-sm btn-outline-primary">До кошика</a>
+                            <a href="{% url 'shop:product_detail' product.id product.slug %}" class="btn btn-sm btn-outline-secondary">{{ t.details }}</a>
+                            <a href="{% url 'cart:cart_add' product.id %}" class="btn btn-sm btn-outline-primary">{{ t.add_to_cart }}</a>
                         </div>
                     </div>
                 </div>
             </div>
             {% empty %}
-            <p>Немає товарів за обраними критеріями.</p>
+            <p>{{ t.no_products }}</p>
             {% endfor %}
         </div>
 
@@ -73,7 +76,7 @@
                 {% if page_obj.has_previous %}
                     <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">←</a></li>
                 {% endif %}
-                <li class="page-item disabled"><span class="page-link">Сторінка {{ page_obj.number }}</span></li>
+                <li class="page-item disabled"><span class="page-link">{{ t.page }} {{ page_obj.number }}</span></li>
                 {% if page_obj.has_next %}
                     <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">→</a></li>
                 {% endif %}
@@ -84,14 +87,14 @@
 
     <!-- Блог -->
     <aside class="col-md-2">
-        <h5>Блог</h5>
+        <h5>{{ t.blog }}</h5>
         <ul class="list-group">
             {% for post in blog_posts %}
                 <li class="list-group-item">
                     <a href="{{ post.get_absolute_url }}">{{ post.title|truncatewords:6 }}</a>
                 </li>
             {% empty %}
-                <li class="list-group-item">Немає публікацій</li>
+                <li class="list-group-item">{{ t.no_posts }}</li>
             {% endfor %}
         </ul>
     </aside>

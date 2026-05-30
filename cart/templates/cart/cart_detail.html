@@ -1,24 +1,25 @@
 {% extends "base.html" %}
 {% load static %}
+{% load shop_i18n %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'shop/css/style_cart.css' %}">
+<link rel="stylesheet" href="{% static 'shop/css/style_cart.css' %}?v=3">
 {% endblock %}
 
-{% block title %}Ваш кошик{% endblock %}
+{% block title %}{{ t.cart_title }}{% endblock %}
 
 {% block content %}
-<h2 class="cart-header">Ваш кошик</h2>
+<h2 class="cart-header">{{ t.cart_title }}</h2>
 
 {% if cart %}
     <div class="table-responsive">
         <table class="table table-bordered cart-table">
             <thead class="table-light">
                 <tr>
-                    <th>Товар</th>
-                    <th>Ціна</th>
-                    <th>Кількість</th>
-                    <th>Разом</th>
+                    <th>{{ t.cart_product }}</th>
+                    <th>{{ t.cart_price }}</th>
+                    <th>{{ t.cart_quantity }}</th>
+                    <th>{{ t.cart_total }}</th>
                     <th></th>
                 </tr>
             </thead>
@@ -26,12 +27,18 @@
                 {% for item in cart %}
                 <tr>
                     <td>
-                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="img-thumbnail me-2">
-                        <strong>{{ item.product.name }}</strong>
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name|catalog_name:site_language }}" class="img-thumbnail me-2">
+                        <strong>{{ item.product.name|catalog_name:site_language }}</strong>
                     </td>
-                    <td>{{ item.price }} грн</td>
-                    <td>{{ item.quantity }}</td>
-                    <td>{{ item.total_price }} грн</td>
+                    <td>{{ item.price }} {{ t.currency }}</td>
+                    <td>
+                        <form method="post" action="{% url 'cart:cart_add' item.product.id %}" class="quantity-form">
+                            {% csrf_token %}
+                            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="quantity-input" aria-label="{{ t.quantity_label }}">
+                            <button type="submit" class="btn quantity-update-button">{{ t.update }}</button>
+                        </form>
+                    </td>
+                    <td>{{ item.total_price }} {{ t.currency }}</td>
                     <td>
                         <form method="post" action="{% url 'cart:cart_remove' item.product.id %}">
                             {% csrf_token %}
@@ -45,14 +52,14 @@
     </div>
 
     <div class="cart-summary">
-        <p>Загальна сума: <span class="total">{{ cart.get_total_price }} грн</span></p>
+        <p>{{ t.total_sum }}: <span class="total">{{ cart.get_total_price }} {{ t.currency }}</span></p>
     </div>
 
     <div class="cart-actions">
-        <a href="{% url 'order:order_create' %}" class="btn btn-success">Оформити замовлення</a>
+        <a href="{% url 'order:order_create' %}" class="btn checkout-button">{{ t.checkout }}</a>
     </div>
 
 {% else %}
-    <p>Ваш кошик порожній.</p>
+    <p>{{ t.empty_cart }}</p>
 {% endif %}
 {% endblock %}

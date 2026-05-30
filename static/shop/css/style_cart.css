@@ -16,6 +16,47 @@
     border-radius: 8px;
 }
 
+.quantity-form {
+    align-items: center;
+    display: inline-flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.quantity-input {
+    border: 1px solid #cbd5ce;
+    border-radius: 999px;
+    font-weight: 700;
+    min-height: 38px;
+    padding: 6px 10px;
+    text-align: center;
+    width: 78px;
+}
+
+.quantity-input:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.14);
+    outline: none;
+}
+
+.btn.quantity-update-button {
+    background: #e9f5ed;
+    border: 1px solid #b7dec4;
+    border-radius: 999px;
+    color: #146c43;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    padding: 8px 12px;
+}
+
+.btn.quantity-update-button:hover,
+.btn.quantity-update-button:focus {
+    background: #198754;
+    border-color: #198754;
+    color: #fff;
+}
+
 .cart-summary {
     background-color: #f1f8ff;
     padding: 20px;
@@ -32,4 +73,45 @@
 .cart-actions {
     text-align: right;
     margin-top: 20px;
+}
+
+.btn.checkout-button {
+    background: linear-gradient(135deg, #146c43, #198754);
+    background-color: #198754;
+    border: 0;
+    border-radius: 999px;
+    box-shadow: 0 12px 24px rgba(20, 108, 67, 0.24);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 0;
+    padding: 12px 28px;
+    text-transform: uppercase;
+}
+
+.btn.checkout-button:hover,
+.btn.checkout-button:focus {
+    background: linear-gradient(135deg, #0f5132, #157347);
+    background-color: #157347;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 576px) {
+    .cart-actions {
+        text-align: stretch;
+    }
+
+    .quantity-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .quantity-input {
+        width: 100%;
+    }
+
+    .btn.checkout-button {
+        display: block;
+        width: 100%;
+    }
 }

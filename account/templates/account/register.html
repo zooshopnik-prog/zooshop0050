@@ -1,20 +1,20 @@
 {% extends 'base.html' %}
 
-{% block title %}Реєстрація{% endblock %}
+{% block title %}{{ t.register_title }}{% endblock %}
 
 {% block content %}
-<h2 class="mb-4">Реєстрація нового користувача</h2>
+<h2 class="mb-4">{{ t.register_heading }}</h2>
 
 <form method="post" class="w-50 mx-auto">
     {% csrf_token %}
     {{ form.as_p }}
 
-    <button type="submit" class="btn btn-primary">Зареєструватися</button>
+    <button type="submit" class="btn btn-primary">{{ t.register_link }}</button>
 </form>
 
 <p class="mt-3 text-center">
-    Вже маєте обліковий запис?
-    <a href="{% url 'account:login' %}">Увійти</a>
+    {{ t.already_account }}
+    <a href="{% url 'account:login' %}">{{ t.login_button }}</a>
 </p>
 {% endblock %}
 
